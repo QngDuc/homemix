@@ -31,7 +31,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome Back!', findRichText: true), findsOneWidget);
+      expect(find.text('Chào mừng'), findsOneWidget);
       expect(find.byKey(const Key('login-email')), findsOneWidget);
       expect(find.byKey(const Key('login-password')), findsOneWidget);
       final passwordInput = find.descendant(
@@ -93,8 +93,8 @@ void main() {
       find.byKey(const Key('login-password')),
       'password123',
     );
-    await tester.ensureVisible(find.text('Log In'));
-    await tester.tap(find.text('Log In'));
+    await tester.ensureVisible(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập'));
     await tester.pumpAndSettle();
 
     expect(router.routeInformationProvider.value.uri.path, '/discover');
@@ -162,7 +162,7 @@ void main() {
     await tester.tap(find.text('Đăng xuất'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome Back!', findRichText: true), findsOneWidget);
+    expect(find.text('Chào mừng'), findsOneWidget);
   });
 
   testWidgets('unknown reset email receives the same generic confirmation', (

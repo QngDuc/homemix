@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../../../features/discover/widgets/drink_artwork.dart';
 import '../domain/mix_recommendation.dart';
 
@@ -14,15 +15,16 @@ class MixRecommendationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final recipe = recommendation.recipe;
     final statusColor = recommendation.canMakeNow
-        ? const Color(0xFF638B2F)
+        ? const Color(0xFF4B6F20)
         : recommendation.matchPercentage >= 50
-        ? const Color(0xFFB36B25)
+        ? const Color(0xFF825409)
         : const Color(0xFFC65363);
     final statusBackground = recommendation.canMakeNow
         ? const Color(0xFFEEF4E3)
         : recommendation.matchPercentage >= 50
         ? const Color(0xFFFFF0D8)
         : const Color(0xFFFFEED7);
+    final substitutions = recommendation.substitutions;
     final drinkImage = switch (recipe.id) {
       'peach-lemongrass-tea' => 'assets/images/figma/mix_honey_citrus.png',
       'strawberry-yogurt' => 'assets/images/figma/mix_strawberry_tea.png',
@@ -38,8 +40,10 @@ class MixRecommendationCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () => context.push('/mix-now/recipe/${recipe.id}'),
-        child: SizedBox(
-          height: recommendation.canMakeNow ? 140 : 184,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: recommendation.canMakeNow ? 140 : 184,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -58,11 +62,12 @@ class MixRecommendationCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         recipe.name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontSize: 15),
@@ -109,46 +114,62 @@ class MixRecommendationCard extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: recommendation.matchPercentage / 100,
                           minHeight: 4,
+                          stopIndicatorRadius: 0,
+                          trackGap: 0,
                           backgroundColor: const Color(0xFFE3D6D5),
-                          color: statusColor,
+                          color: recommendation.canMakeNow
+                              ? AppColors.green
+                              : AppColors.orange,
                         ),
                       ),
                       if (!recommendation.canMakeNow) ...[
                         const SizedBox(height: 6),
                         Text(
-                          'Thiếu: ${recommendation.ingredients.where((item) => !item.isAvailable).map((item) => item.recipeIngredient.name).join(', ')}',
+                          'Thiếu: ${recommendation.missingIngredients.map((item) => item.recipeIngredient.name).join(', ')}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(fontSize: 10),
                         ),
                       ],
-                      const Spacer(),
+                      if (substitutions.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          substitutions
+                              .map(
+                                (item) =>
+                                    'Có thể thay ${item.recipeIngredient.name} bằng ${item.pantryIngredient!.name}.',
+                              )
+                              .join(' '),
+                          style: const TextStyle(
+                            color: AppColors.designMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
                       Container(
-                        height: 32,
+                        constraints: const BoxConstraints(minHeight: 32),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           color: AppColors.navy,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              recommendation.canMakeNow
-                                  ? 'Bắt đầu pha'
-                                  : 'Xem công thức',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Text(
+                                recommendation.canMakeNow
+                                    ? 'Bắt đầu pha'
+                                    : 'Xem công thức',
+                                style: const TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
+                            const HomeMixAssetIcon('arrow_white'),
                           ],
                         ),
                       ),
@@ -179,21 +200,24 @@ class MixCategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 6),
       child: ChoiceChip(
         key: ValueKey('mix-category-$label'),
         label: Text(label),
         selected: selected,
         showCheckmark: false,
+        labelPadding: EdgeInsets.zero,
+        visualDensity: const VisualDensity(vertical: 1),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onSelected: (_) => onTap(),
         labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.navy,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: selected ? AppColors.white : AppColors.designMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
         ),
         selectedColor: AppColors.navy,
-        backgroundColor: AppColors.white,
-        side: BorderSide(color: selected ? AppColors.navy : AppColors.border),
+        backgroundColor: AppColors.cream,
+        side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         padding: const EdgeInsets.symmetric(horizontal: 10),
       ),

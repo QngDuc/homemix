@@ -128,12 +128,20 @@ void main() {
       final missingFilter = find.byKey(
         const ValueKey('mix-category-Thiếu nguyên liệu'),
       );
+      await tester.drag(
+        find.byKey(const ValueKey('mix-availability-filter-list')),
+        const Offset(-320, 0),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(missingFilter);
       await tester.pumpAndSettle();
       expect(find.text('Mojito không cồn'), findsOneWidget);
       expect(find.text('Cà phê sữa đá'), findsOneWidget);
 
-      await tester.tap(find.text('Mojito không cồn'));
+      final mojito = find.text('Mojito không cồn');
+      await tester.ensureVisible(mojito);
+      await tester.pumpAndSettle();
+      await tester.tap(mojito);
       await tester.pumpAndSettle();
       expect(find.text('Nguyên liệu'), findsOneWidget);
       expect(find.text('Lá bạc hà'), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/feature_state.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../../../domain/entities/drink_recipe.dart';
 import '../providers/discover_providers.dart';
 import '../../journal/widgets/favorite_recipe_button.dart';
@@ -18,152 +19,153 @@ class RecipeDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recipes = ref.watch(recipesProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: recipes.when(
-          loading: () =>
-              const FeatureLoadingState(message: 'Đang mở công thức...'),
-          error: (error, stackTrace) => FeatureErrorState(
-            message: 'Chưa thể mở công thức này.',
-            onRetry: () => ref.invalidate(recipesProvider),
-          ),
-          data: (items) {
-            final recipe = items
-                .where((item) => item.id == recipeId)
-                .firstOrNull;
-            if (recipe == null) {
-              return const FeatureEmptyState(
-                title: 'Không tìm thấy công thức',
-                message: 'Công thức này có thể đã được cập nhật.',
-              );
-            }
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 393),
-                      child: _RecipeHero(recipe: recipe),
+    return HomeMixTypography(
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: SafeArea(
+          child: recipes.when(
+            loading: () =>
+                const FeatureLoadingState(message: 'Đang mở công thức...'),
+            error: (error, stackTrace) => FeatureErrorState(
+              message: 'Chưa thể mở công thức này.',
+              onRetry: () => ref.invalidate(recipesProvider),
+            ),
+            data: (items) {
+              final recipe = items
+                  .where((item) => item.id == recipeId)
+                  .firstOrNull;
+              if (recipe == null) {
+                return const FeatureEmptyState(
+                  title: 'Không tìm thấy công thức',
+                  message: 'Công thức này có thể đã được cập nhật.',
+                );
+              }
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 393),
+                        child: _RecipeHero(recipe: recipe),
+                      ),
                     ),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 393),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _RecipeFacts(recipe: recipe),
-                            const SizedBox(height: 24),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Nguyên liệu',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge,
-                                  ),
-                                ),
-                                Text(
-                                  '${recipe.ingredients.length} món cần có',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final tileWidth =
-                                    (constraints.maxWidth - 32) / 3;
-                                return Wrap(
-                                  spacing: 16,
-                                  runSpacing: 4,
-                                  children: [
-                                    for (final ingredient in recipe.ingredients)
-                                      SizedBox(
-                                        width: tileWidth,
-                                        height: 96,
-                                        child: _RecipeIngredientTile(
-                                          name: ingredient.name,
-                                          amount: ingredient.formattedAmount,
-                                        ),
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 393),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _RecipeFacts(recipe: recipe),
+                              const SizedBox(height: 30),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Nguyên liệu',
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.navy,
                                       ),
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 24),
-                            Text(
-                              'Cách pha',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 12),
-                            for (
-                              var index = 0;
-                              index < recipe.steps.length;
-                              index++
-                            ) ...[
-                              _StepTile(
-                                number: index + 1,
-                                description: recipe.steps[index],
+                                    ),
+                                  ),
+                                  Text(
+                                    '${recipe.ingredients.length} món cần có',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.designMuted,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 10),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final tileWidth =
+                                      (constraints.maxWidth - 32) / 3;
+                                  return Wrap(
+                                    spacing: 16,
+                                    runSpacing: 4,
+                                    children: [
+                                      for (final ingredient
+                                          in recipe.ingredients)
+                                        SizedBox(
+                                          width: tileWidth,
+                                          height:
+                                              96.0 +
+                                              (MediaQuery.textScalerOf(context)
+                                                              .scale(12) -
+                                                          12)
+                                                      .clamp(0.0, 48.0) *
+                                                  3,
+                                          child: _RecipeIngredientTile(
+                                            name: ingredient.name,
+                                            amount: ingredient.formattedAmount,
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 24),
+                              Text(
+                                'Cách pha',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: 12),
+                              for (
+                                var index = 0;
+                                index < recipe.steps.length;
+                                index++
+                              ) ...[
+                                _StepTile(
+                                  number: index + 1,
+                                  description: recipe.steps[index],
+                                ),
+                                const SizedBox(height: 10),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 393),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: FilledButton(
-                      key: const ValueKey('discover-practice-button'),
-                      onPressed: () => context.go('/practice/recipe/$recipeId'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        foregroundColor: AppColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Bắt đầu pha'),
-                          Icon(Icons.arrow_forward_rounded),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Vài bước đơn giản. Một ly mát lành.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
+              );
+            },
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 24),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 393),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HomeMixPrimaryButton(
+                      key: const ValueKey('discover-practice-button'),
+                      label: 'Bắt đầu pha',
+                      onPressed: () => context.go('/practice/recipe/$recipeId'),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Vài bước đơn giản. Một ly mát lành.',
+                      style: TextStyle(
+                        color: AppColors.designMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -180,96 +182,104 @@ class _RecipeHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 388,
-      width: double.infinity,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-        child: ColoredBox(
-          color: AppColors.cream,
-          child: Stack(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+      child: ColoredBox(
+        color: AppColors.cream,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 12),
+          child: Column(
             children: [
-              Positioned(
-                top: 144,
-                left: 76,
-                width: 241,
-                height: 232,
-                child: DrinkArtwork(
-                  style: recipe.artwork,
-                  backgroundColor: AppColors.cream,
-                ),
-              ),
-              Positioned(
-                top: 32,
-                left: 24,
-                child: IconButton(
-                  tooltip: 'Quay lại',
-                  onPressed: () => context.pop(),
-                  style: IconButton.styleFrom(
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Quay lại',
+                    onPressed: () => context.pop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.white,
+                      minimumSize: const Size.square(40),
+                      maximumSize: const Size.square(40),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: EdgeInsets.zero,
+                    ),
+                    icon: const HomeMixAssetIcon('back'),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        recipe.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.navy,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  FavoriteRecipeButton(
+                    recipeId: recipe.id,
                     backgroundColor: AppColors.white,
-                    fixedSize: const Size(40, 40),
+                    useDesignIcon: true,
                   ),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
+                ],
               ),
-              Positioned(
-                top: 34,
-                right: 24,
-                child: FavoriteRecipeButton(
-                  recipeId: recipe.id,
-                  backgroundColor: AppColors.white,
-                ),
-              ),
-              Positioned(
-                top: 37,
-                left: 80,
-                width: 233,
-                child: Text(
-                  recipe.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 92,
-                left: 28,
-                right: 28,
+              const SizedBox(height: 20),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 265),
                 child: Text(
                   recipe.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: AppColors.muted,
+                    color: AppColors.designMuted,
                     fontSize: 14,
                     height: 1.5,
                   ),
                 ),
               ),
-              if (recipe.category == DrinkCategory.mocktail)
-                Positioned(
-                  left: 134,
-                  bottom: 12,
-                  child: Container(
-                    width: 125,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEDF3DF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      '100% không cồn',
-                      style: TextStyle(color: Color(0xFF4B6F20), fontSize: 11),
-                    ),
+              const SizedBox(height: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 241),
+                child: AspectRatio(
+                  aspectRatio: 241 / 232,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DrinkArtwork(
+                        style: recipe.artwork,
+                        backgroundColor: AppColors.cream,
+                      ),
+                      if (recipe.category == DrinkCategory.mocktail)
+                        const Align(
+                          alignment: Alignment.bottomCenter,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xFFEDF3DF),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(12),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 17,
+                                vertical: 4,
+                              ),
+                              child: Text(
+                                '100% không cồn',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFF4B6F20),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -316,7 +326,10 @@ class _RecipeFacts extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   label,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                  style: const TextStyle(
+                    color: AppColors.designMuted,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -335,7 +348,9 @@ class _RecipeIngredientTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normalized = name.toLowerCase();
-    final imagePath = normalized.contains('bạc hà')
+    final imagePath = normalized.contains('nước cốt chanh')
+        ? 'assets/images/figma/ingredient_lemon_juice.png'
+        : normalized.contains('bạc hà')
         ? 'assets/images/figma/ingredient_mint.png'
         : normalized.contains('chanh')
         ? 'assets/images/figma/ingredient_lemon.png'

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/feature_state.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../domain/learning_course.dart';
 import '../domain/learning_progress.dart';
 import '../providers/learning_providers.dart';
@@ -28,43 +29,45 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
         )
         .toList();
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _LearningHeader(),
-                      const SizedBox(height: 20),
-                      progress.when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 40),
-                          child: FeatureLoadingState(
-                            message: 'Đang tải tiến độ học...',
+    return HomeMixTypography(
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+              sliver: SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 393),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _LearningHeader(),
+                        const SizedBox(height: 10),
+                        progress.when(
+                          loading: () => const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40),
+                            child: FeatureLoadingState(
+                              message: 'Đang tải tiến độ học...',
+                            ),
                           ),
+                          error: (error, stackTrace) => FeatureErrorState(
+                            message: 'Chưa thể đọc tiến độ học đã lưu.',
+                            onRetry: () =>
+                                ref.invalidate(learningProgressProvider),
+                          ),
+                          data: (value) =>
+                              _buildCourseList(context, filteredCourses, value),
                         ),
-                        error: (error, stackTrace) => FeatureErrorState(
-                          message: 'Chưa thể đọc tiến độ học đã lưu.',
-                          onRetry: () =>
-                              ref.invalidate(learningProgressProvider),
-                        ),
-                        data: (value) =>
-                            _buildCourseList(context, filteredCourses, value),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -108,7 +111,7 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         if (courses.isEmpty)
           const FeatureEmptyState(
             title: 'Chưa có khóa học ở cấp độ này',
@@ -117,7 +120,7 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
         else
           for (var index = 0; index < courses.length; index++) ...[
             LearningCourseCard(course: courses[index], progress: progress),
-            if (index < courses.length - 1) const SizedBox(height: 13),
+            if (index < courses.length - 1) const SizedBox(height: 8),
           ],
       ],
     );
@@ -141,33 +144,26 @@ class _LearningHeader extends StatelessWidget {
                     ?.copyWith(fontSize: 23, fontWeight: FontWeight.w600),
               ),
             ),
-            Text.rich(
-              const TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'home',
-                    style: TextStyle(color: AppColors.navy),
-                  ),
-                  TextSpan(
-                    text: 'mix',
-                    style: TextStyle(color: AppColors.coral),
-                  ),
-                ],
-              ),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-            ),
+            const HomeMixWordmark(),
           ],
         ),
         const SizedBox(height: 24),
         Text(
           'Học pha chế\nnhư chuyên gia',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: 26, height: 1.35),
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            height: 1.35,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           'Nâng cao kỹ năng pha chế\nqua từng bước nhỏ.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
+          style: const TextStyle(
+            color: AppColors.designMuted,
+            fontSize: 14,
+            height: 1.5,
+          ),
         ),
       ],
     );
@@ -191,8 +187,8 @@ class _LearningSummary extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: 80,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      constraints: const BoxConstraints(minHeight: 80),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
         color: const Color(0xFFEEF4E3),
         borderRadius: BorderRadius.circular(24),
@@ -201,14 +197,29 @@ class _LearningSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  'Hành trình pha chế',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontSize: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hành trình pha chế',
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Đã hoàn thành $completedCount/$totalLessonCount bài',
+                      style: const TextStyle(
+                        color: Color(0xFF4B6F20),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '$percent%',
                 style: const TextStyle(
@@ -219,16 +230,13 @@ class _LearningSummary extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            'Đã hoàn thành $completedCount/$totalLessonCount bài',
-            style: const TextStyle(color: Color(0xFF4B6F20), fontSize: 12),
-          ),
-          const Spacer(),
+          const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
-              value: percent / 100,
+              value: (percent / 100).clamp(0.0, 1.0),
+              stopIndicatorRadius: 0,
+              trackGap: 0,
               minHeight: 4,
               color: AppColors.green,
               backgroundColor: const Color(0xFFDCE6CA),
@@ -256,21 +264,24 @@ class _LevelFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 6),
       child: ChoiceChip(
         key: ValueKey('learning-level-$keyLabel'),
         label: Text(label),
         selected: selected,
         showCheckmark: false,
+        labelPadding: EdgeInsets.zero,
+        visualDensity: const VisualDensity(vertical: 1),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onSelected: (_) => onTap(),
         labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.navy,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: selected ? AppColors.white : AppColors.designMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
         ),
         selectedColor: AppColors.navy,
-        backgroundColor: AppColors.white,
-        side: BorderSide(color: selected ? AppColors.navy : AppColors.border),
+        backgroundColor: AppColors.cream,
+        side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         padding: const EdgeInsets.symmetric(horizontal: 10),
       ),

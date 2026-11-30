@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../providers/journal_providers.dart';
 
 class FavoriteRecipeButton extends ConsumerWidget {
@@ -9,12 +10,14 @@ class FavoriteRecipeButton extends ConsumerWidget {
     required this.recipeId,
     this.backgroundColor,
     this.iconSize = 20,
+    this.useDesignIcon = false,
     super.key,
   });
 
   final String recipeId;
   final Color? backgroundColor;
   final double iconSize;
+  final bool useDesignIcon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,11 +53,19 @@ class FavoriteRecipeButton extends ConsumerWidget {
                   );
               }
             : () => _toggle(context, ref),
-        icon: Icon(
-          isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          color: isFavorite ? AppColors.coral : AppColors.navy,
-          size: iconSize,
-        ),
+        constraints: useDesignIcon
+            ? const BoxConstraints.tightFor(width: 36, height: 36)
+            : null,
+        padding: useDesignIcon ? EdgeInsets.zero : null,
+        icon: useDesignIcon && !isFavorite
+            ? const HomeMixAssetIcon('heart_outline')
+            : Icon(
+                isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: isFavorite ? AppColors.coral : AppColors.navy,
+                size: iconSize,
+              ),
       ),
     );
   }

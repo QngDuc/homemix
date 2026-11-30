@@ -1,97 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-const _background = Color(0xFFFFF8E8);
-const _navy = Color(0xFF202A44);
-const _coral = Color(0xFFF47F91);
-const _muted = Color(0xFF727582);
+import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/home_mix_design.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 393),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxHeight < 700;
-
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(24, compact ? 8 : 12, 24, 8),
-                  child: Column(
-                    children: [
-                      const _WelcomeHeader(),
-                      SizedBox(height: compact ? 8 : 12),
-                      Expanded(
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: 345,
-                              maxHeight: 350,
-                            ),
-                            child: AspectRatio(
-                              aspectRatio: 345 / 350,
-                              child: Image.asset(
-                                'assets/images/onboarding_cocktail.png',
-                                fit: BoxFit.contain,
-                                semanticLabel: 'Ly cocktail cam va bac ha',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const _ProgressDots(),
-                      SizedBox(height: compact ? 16 : 20),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: () => context.go('/login'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _navy,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
+    return HomeMixTypography(
+      child: Scaffold(
+        backgroundColor: AppColors.cream,
+        body: SafeArea(
+          minimum: const EdgeInsets.only(bottom: 24),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final top = (constraints.maxHeight * .11).clamp(40.0, 92.0);
+              final artworkHeight = (constraints.maxHeight * .42).clamp(
+                184.0,
+                350.0,
+              );
+              return SingleChildScrollView(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 393,
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(24, top, 24, 20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _WelcomeHeader(),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 24, bottom: 12),
+                            child: Image.asset(
+                              'assets/images/onboarding_cocktail.png',
+                              height: artworkHeight,
+                              fit: BoxFit.contain,
+                              semanticLabel:
+                                  'Ly đồ uống trang trí cam và bạc hà',
                             ),
                           ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                'Bắt đầu',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
+                              const _ProgressDots(),
+                              const SizedBox(height: 20),
+                              HomeMixPrimaryButton(
+                                label: 'Bắt đầu',
+                                onPressed: () => context.go('/login'),
+                              ),
+                              const SizedBox(height: 12),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                child: Text(
+                                  'Nhà bạn. Nguyên liệu của bạn. Niềm vui của bạn.',
+                                  style: TextStyle(
+                                    color: AppColors.designMuted,
+                                    fontSize: 11,
+                                    height: 1.5,
+                                  ),
                                 ),
                               ),
-                              Icon(Icons.arrow_forward_rounded, size: 22),
                             ],
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Nhà bạn. Nguyên liệu của bạn. Niềm vui của bạn.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _muted,
-                          fontSize: 11,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
+                    ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -104,36 +87,10 @@ class _WelcomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(
-          height: 32,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'home',
-                    style: TextStyle(color: _navy),
-                  ),
-                  TextSpan(
-                    text: 'mix',
-                    style: TextStyle(color: _coral),
-                  ),
-                ],
-              ),
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 28),
-        const Text(
+        Text(
           'PHA MỘT CHÚT. VUI THÊM NHIỀU.',
           style: TextStyle(
             color: Color(0xFFA94A60),
@@ -142,32 +99,36 @@ class _WelcomeHeader extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 14),
-        const Text(
+        SizedBox(height: 10),
+        Text(
           'Tự tay pha',
           style: TextStyle(
-            color: _navy,
+            color: AppColors.navy,
             fontSize: 34,
             fontWeight: FontWeight.w700,
             height: 1.3,
           ),
         ),
-        const SizedBox(height: 8),
-        const Text(
+        SizedBox(height: 4),
+        Text(
           'Đồ uống',
           style: TextStyle(
-            color: _coral,
+            color: AppColors.coral,
             fontFamily: 'WindSong',
             fontSize: 40,
             fontWeight: FontWeight.w500,
             height: 1.3,
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
+        SizedBox(height: 12),
+        Text(
           'Khám phá công thức dễ làm và tự tay\n'
           'pha đồ uống ngon ngay tại nhà.',
-          style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
+          style: TextStyle(
+            color: AppColors.designMuted,
+            fontSize: 14,
+            height: 1.5,
+          ),
         ),
       ],
     );
@@ -182,7 +143,7 @@ class _ProgressDots extends StatelessWidget {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _ProgressDot(width: 24, color: _coral),
+        _ProgressDot(width: 24, color: AppColors.coral),
         SizedBox(width: 6),
         _ProgressDot(width: 8, color: Color(0xFFE8DAD0)),
         SizedBox(width: 6),

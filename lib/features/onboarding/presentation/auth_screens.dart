@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 
 class AuthLoginScreen extends ConsumerStatefulWidget {
@@ -49,104 +50,190 @@ class _AuthLoginScreenState extends ConsumerState<AuthLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AuthPageShell(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AuthLogo(),
-            const SizedBox(height: 4),
-            const AuthDrinkIllustration(height: 142),
-            const SizedBox(height: 2),
-            const AuthHeading(
-              firstLine: 'Welcome ',
-              scriptLine: 'Back!',
-              subtitle: 'Your next favorite drink is waiting for you.',
-            ),
-            const SizedBox(height: 17),
-            const AuthFieldLabel('Email Address'),
-            const SizedBox(height: 6),
-            TextFormField(
-              key: const Key('login-email'),
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              decoration: _authInputDecoration(
-                hint: 'Enter your email address',
-                icon: Icons.mail_outline_rounded,
-              ),
-              validator: _validateEmail,
-            ),
-            const SizedBox(height: 12),
-            const AuthFieldLabel('Password'),
-            const SizedBox(height: 6),
-            TextFormField(
-              key: const Key('login-password'),
-              controller: _passwordController,
-              obscureText: !_passwordVisible,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _submit(),
-              decoration: _authInputDecoration(
-                hint: 'Enter your password',
-                icon: Icons.lock_outline_rounded,
-                suffix: IconButton(
-                  tooltip: _passwordVisible ? 'Hide password' : 'Show password',
-                  onPressed: () =>
-                      setState(() => _passwordVisible = !_passwordVisible),
-                  icon: Icon(
-                    _passwordVisible
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: AppColors.muted,
-                    size: 20,
+    return HomeMixTypography(
+      child: Scaffold(
+        backgroundColor: AppColors.cream,
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final headerGap = (constraints.maxHeight * .075).clamp(
+                24.0,
+                62.0,
+              );
+              final formGap = (constraints.maxHeight * .175).clamp(28.0, 148.0);
+              final fieldGap = (constraints.maxHeight * .12 - 44).clamp(
+                12.0,
+                58.0,
+              );
+
+              return SingleChildScrollView(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 393),
+                    child: ClipRect(
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: -218,
+                            top: headerGap + formGap + 42,
+                            child: IgnorePointer(
+                              child: ExcludeSemantics(
+                                child: Image.asset(
+                                  'assets/images/onboarding_cocktail.png',
+                                  width: 324,
+                                  height: 328,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: HomeMixWordmark(),
+                                  ),
+                                  SizedBox(height: headerGap),
+                                  const Text(
+                                    'Chào mừng',
+                                    style: TextStyle(
+                                      color: AppColors.navy,
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                  SizedBox(height: formGap),
+                                  const AuthFieldLabel('Email Address'),
+                                  const SizedBox(height: 6),
+                                  TextFormField(
+                                    key: const Key('login-email'),
+                                    controller: _emailController,
+                                    keyboardType: TextInputType.emailAddress,
+                                    textInputAction: TextInputAction.next,
+                                    decoration: _loginInputDecoration(
+                                      hint: 'Enter your email address',
+                                    ),
+                                    validator: _validateEmail,
+                                  ),
+                                  SizedBox(height: fieldGap),
+                                  const AuthFieldLabel('Password'),
+                                  const SizedBox(height: 6),
+                                  TextFormField(
+                                    key: const Key('login-password'),
+                                    controller: _passwordController,
+                                    obscureText: !_passwordVisible,
+                                    textInputAction: TextInputAction.done,
+                                    onFieldSubmitted: (_) => _submit(),
+                                    decoration: _loginInputDecoration(
+                                      hint: 'Enter your password',
+                                      suffix: IconButton(
+                                        tooltip: _passwordVisible
+                                            ? 'Hide password'
+                                            : 'Show password',
+                                        onPressed: () => setState(
+                                          () => _passwordVisible =
+                                              !_passwordVisible,
+                                        ),
+                                        icon: Icon(
+                                          _passwordVisible
+                                              ? Icons.visibility_off_outlined
+                                              : Icons.visibility_outlined,
+                                          color: AppColors.muted,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                    validator: (value) =>
+                                        value == null || value.isEmpty
+                                        ? 'Please enter your password.'
+                                        : null,
+                                  ),
+
+                                  SizedBox(height: fieldGap + 9),
+                                  HomeMixPrimaryButton(
+                                    label: 'Đăng nhập',
+                                    isLoading: _isLoading,
+                                    onPressed: _submit,
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: () =>
+                                          context.go('/forgot-password'),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: AppColors.coral,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 7,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: const Text(
+                                        'Forgot Password?',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const AuthDivider(label: 'OR CONTINUE WITH'),
+                                  const SizedBox(height: 12),
+                                  AuthGoogleButton(
+                                    label: 'Continue with Google',
+                                    onPressed: () =>
+                                        _showPrototypeMessage(context),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  AuthBottomLink(
+                                    prompt: "Don't have an account?",
+                                    action: 'Sign Up',
+                                    onTap: () => context.go('/register'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              validator: (value) => value == null || value.isEmpty
-                  ? 'Please enter your password.'
-                  : null,
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => context.go('/forgot-password'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.coral,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: const Text(
-                  'Forgot Password?',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 5),
-            AuthPrimaryButton(
-              label: 'Log In',
-              isLoading: _isLoading,
-              onPressed: _submit,
-            ),
-            const SizedBox(height: 14),
-            const AuthDivider(label: 'OR CONTINUE WITH'),
-            const SizedBox(height: 12),
-            AuthGoogleButton(
-              label: 'Continue with Google',
-              onPressed: () => _showPrototypeMessage(context),
-            ),
-            const SizedBox(height: 15),
-            AuthBottomLink(
-              prompt: "Don't have an account?",
-              action: 'Sign Up',
-              onTap: () => context.go('/register'),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+InputDecoration _loginInputDecoration({required String hint, Widget? suffix}) {
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide.none,
+  );
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppColors.designMuted),
+    filled: true,
+    fillColor: AppColors.searchSurface,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    constraints: const BoxConstraints(minHeight: 48),
+    border: border,
+    enabledBorder: border,
+    focusedBorder: border.copyWith(
+      borderSide: const BorderSide(color: AppColors.coral),
+    ),
+    suffixIcon: suffix,
+  );
 }
 
 class AuthRegisterScreen extends ConsumerStatefulWidget {

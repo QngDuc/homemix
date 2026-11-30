@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/feature_state.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../domain/pantry_ingredient.dart';
 import '../providers/pantry_providers.dart';
 import '../widgets/pantry_ingredient_card.dart';
@@ -47,116 +48,142 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
               ingredient.expiryStatus == PantryExpiryStatus.expiringSoon,
         )
         .length;
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      floatingActionButton: FloatingActionButton(
-        key: const ValueKey('pantry-add-button'),
-        tooltip: 'Thêm nguyên liệu',
-        onPressed: _addIngredient,
-        backgroundColor: AppColors.coral,
-        foregroundColor: AppColors.white,
-        child: const Icon(Icons.add_rounded),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          key: const ValueKey('pantry-list'),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 112),
-              sliver: SliverToBoxAdapter(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 393),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _PantryHeader(),
-                        const SizedBox(height: 20),
-                        TextField(
-                          key: const ValueKey('pantry-search-field'),
-                          controller: _searchController,
-                          onChanged: (value) =>
-                              setState(() => _searchQuery = value.trim()),
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: 'Tìm nguyên liệu...',
-                            prefixIcon: const Icon(
-                              Icons.search_rounded,
-                              color: AppColors.coral,
-                            ),
-                            suffixIcon: _searchQuery.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: 'Xóa tìm kiếm',
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = '');
-                                    },
-                                    icon: const Icon(Icons.close_rounded),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _CategoryFilters(
-                          selectedLabel: _selectedCategoryLabel,
-                          onSelected: _selectCategory,
-                        ),
-                        if (expiringCount > 0) ...[
+    return HomeMixTypography(
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: FloatingActionButton(
+            key: const ValueKey('pantry-add-button'),
+            tooltip: 'Thêm nguyên liệu',
+            onPressed: _addIngredient,
+            backgroundColor: AppColors.coral,
+            foregroundColor: AppColors.navy,
+            elevation: 0,
+            highlightElevation: 0,
+            shape: const CircleBorder(),
+            child: const Icon(Icons.add_rounded),
+          ),
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            key: const ValueKey('pantry-list'),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 96),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 393),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _PantryHeader(),
                           const SizedBox(height: 12),
-                          _FreshnessReminder(count: expiringCount),
-                        ],
-                        const SizedBox(height: 16),
-                        if (filteredIngredients.isEmpty)
-                          FeatureEmptyState(
-                            title: ingredients.isEmpty
-                                ? 'Pantry đang trống'
-                                : 'Không tìm thấy nguyên liệu',
-                            message: ingredients.isEmpty
-                                ? 'Thêm nguyên liệu đầu tiên để bắt đầu nhé.'
-                                : 'Thử từ khóa khác hoặc chọn danh mục khác.',
-                          )
-                        else
-                          GridView.builder(
-                            key: const ValueKey('pantry-grid'),
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: filteredIngredients.length,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                  mainAxisExtent: 96,
-                                ),
-                            itemBuilder: (context, index) {
-                              final ingredient = filteredIngredients[index];
-                              return PantryIngredientCard(
-                                ingredient: ingredient,
-                                onEdit: () => _editIngredient(ingredient),
-                                onDelete: () => _confirmDelete(ingredient),
-                              );
-                            },
+                          TextField(
+                            key: const ValueKey('pantry-search-field'),
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _searchQuery = value.trim()),
+                            textInputAction: TextInputAction.search,
+                            decoration: homeMixSearchDecoration(
+                              'Tìm nguyên liệu...',
+                              suffixIcon: _searchQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: 'Xóa tìm kiếm',
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _searchQuery = '');
+                                      },
+                                      icon: const Icon(Icons.close_rounded),
+                                    ),
+                            ),
                           ),
-                        const SizedBox(height: 18),
-                        Text(
-                          'Có ${ingredients.length} nguyên liệu trong tủ',
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Ít nguyên liệu, nhiều cách pha.',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          _CategoryFilters(
+                            selectedLabel: _selectedCategoryLabel,
+                            onSelected: _selectCategory,
+                          ),
+                          if (expiringCount > 0) ...[
+                            const SizedBox(height: 12),
+                            _FreshnessReminder(count: expiringCount),
+                          ],
+                          const SizedBox(height: 16),
+                          if (filteredIngredients.isEmpty)
+                            FeatureEmptyState(
+                              title: ingredients.isEmpty
+                                  ? 'Pantry đang trống'
+                                  : 'Không tìm thấy nguyên liệu',
+                              message: ingredients.isEmpty
+                                  ? 'Thêm nguyên liệu đầu tiên để bắt đầu nhé.'
+                                  : 'Thử từ khóa khác hoặc chọn danh mục khác.',
+                            )
+                          else
+                            GridView.builder(
+                              key: const ValueKey('pantry-grid'),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: filteredIngredients.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount:
+                                        MediaQuery.sizeOf(context).width < 300
+                                        ? 1
+                                        : 2,
+                                    crossAxisSpacing: 8,
+                                    mainAxisSpacing: 8,
+                                    mainAxisExtent:
+                                        96.0 +
+                                        (MediaQuery.textScalerOf(context)
+                                                        .scale(14) -
+                                                    14)
+                                                .clamp(0.0, 56.0) *
+                                            3,
+                                  ),
+                              itemBuilder: (context, index) {
+                                final ingredient = filteredIngredients[index];
+                                return PantryIngredientCard(
+                                  ingredient: ingredient,
+                                  onEdit: () => _editIngredient(ingredient),
+                                  onDelete: () => _confirmDelete(ingredient),
+                                );
+                              },
+                            ),
+                          const SizedBox(height: 18),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 64),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Có ${ingredients.length} nguyên liệu trong tủ',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.navy,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text(
+                                  'Ít nguyên liệu, nhiều cách pha.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.designMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -255,30 +282,17 @@ class _PantryHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 'Tủ nguyên liệu',
-                style: Theme.of(context).textTheme.headlineMedium,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 23, fontWeight: FontWeight.w600),
               ),
             ),
-            Text.rich(
-              const TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'home',
-                    style: TextStyle(color: AppColors.navy),
-                  ),
-                  TextSpan(
-                    text: 'mix',
-                    style: TextStyle(color: AppColors.coral),
-                  ),
-                ],
-              ),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-            ),
+            const HomeMixWordmark(),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         Text(
           'Quản lý nguyên liệu có sẵn tại nhà.',
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: const TextStyle(color: AppColors.designMuted, fontSize: 14),
         ),
       ],
     );
@@ -334,21 +348,24 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 6),
       child: ChoiceChip(
         key: ValueKey('pantry-category-$label'),
         label: Text(label),
         selected: selected,
         showCheckmark: false,
+        labelPadding: EdgeInsets.zero,
+        visualDensity: const VisualDensity(vertical: 1),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onSelected: (_) => onTap(),
         labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.navy,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: selected ? AppColors.white : AppColors.designMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
         ),
         selectedColor: AppColors.navy,
         backgroundColor: AppColors.cream,
-        side: BorderSide(color: selected ? AppColors.navy : AppColors.border),
+        side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
@@ -364,8 +381,8 @@ class _FreshnessReminder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.pastelPink,
         borderRadius: BorderRadius.circular(12),

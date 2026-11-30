@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../domain/learning_course.dart';
 import '../domain/learning_progress.dart';
 import 'course_artwork.dart';
@@ -33,8 +34,8 @@ class LearningCourseCard extends StatelessWidget {
         key: ValueKey('learning-course-${course.id}'),
         borderRadius: BorderRadius.circular(24),
         onTap: () => context.push('/learning/course/${course.id}'),
-        child: SizedBox(
-          height: 124,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 124),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -47,16 +48,21 @@ class LearningCourseCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         course.title,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontSize: 14, height: 1.1),
+                            ?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                            ),
                       ),
+                      const SizedBox(height: 5),
                       Text(
                         '${course.level.displayName} · '
                         '${course.lessons.length} bài · '
@@ -64,67 +70,53 @@ class LearningCourseCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.muted,
-                          fontSize: 10,
+                          color: AppColors.designMuted,
+                          fontSize: 11,
                           height: 1.1,
                         ),
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '$completed/${course.lessons.length} bài',
-                              style: const TextStyle(
-                                color: Color(0xFF4B6F20),
-                                fontSize: 10,
-                                height: 1.1,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '$percent%',
-                            style: const TextStyle(
-                              color: Color(0xFF4B6F20),
-                              fontSize: 10,
-                              height: 1.1,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      const SizedBox(height: 5),
+                      Text(
+                        '$completed/${course.lessons.length} bài · $percent%',
+                        style: const TextStyle(
+                          color: Color(0xFF4B6F20),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
+                      const SizedBox(height: 3),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(3),
                         child: LinearProgressIndicator(
                           value: percent / 100,
                           minHeight: 4,
+                          stopIndicatorRadius: 0,
+                          trackGap: 0,
                           color: AppColors.green,
                           backgroundColor: const Color(0xFFDCE6CA),
                         ),
                       ),
+                      const SizedBox(height: 8),
                       Container(
-                        height: 26,
+                        constraints: const BoxConstraints(minHeight: 32),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           color: AppColors.navy,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Tiếp tục học',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Text(
+                                'Tiếp tục học',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
+                            HomeMixAssetIcon('arrow_white'),
                           ],
                         ),
                       ),

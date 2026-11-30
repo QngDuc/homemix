@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../domain/entities/drink_recipe.dart';
 import '../../../core/widgets/feature_state.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../providers/discover_providers.dart';
 import '../widgets/recipe_card.dart';
@@ -34,50 +35,46 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   Widget build(BuildContext context) {
     final recipes = ref.watch(recipesProvider);
 
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 393),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _WelcomeHeader(),
-                const SizedBox(height: 22),
-                TextField(
-                  controller: _searchController,
-                  onChanged: (value) =>
-                      setState(() => _searchQuery = value.trim()),
-                  textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm đồ uống, nguyên liệu...',
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: AppColors.coral,
-                    ),
-                    suffixIcon: Icon(
-                      Icons.tune_rounded,
-                      color: AppColors.muted,
+    return HomeMixTypography(
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 393),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _WelcomeHeader(),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (value) =>
+                        setState(() => _searchQuery = value.trim()),
+                    textInputAction: TextInputAction.search,
+                    decoration: homeMixSearchDecoration(
+                      'Tìm đồ uống, nguyên liệu...',
                     ),
                   ),
-                ),
-                const SizedBox(height: 25),
-                recipes.when(
-                  data: (items) => _buildCatalog(context, items),
-                  loading: () => const Padding(
-                    padding: EdgeInsets.only(top: 72),
-                    child: FeatureLoadingState(
-                      message: 'Đang chuẩn bị công thức...',
+                  const SizedBox(height: 16),
+                  recipes.when(
+                    data: (items) => Builder(
+                      builder: (context) => _buildCatalog(context, items),
+                    ),
+                    loading: () => const Padding(
+                      padding: EdgeInsets.only(top: 72),
+                      child: FeatureLoadingState(
+                        message: 'Đang chuẩn bị công thức...',
+                      ),
+                    ),
+                    error: (error, stackTrace) => FeatureErrorState(
+                      message: 'Chưa thể tải danh sách công thức.',
+                      onRetry: () => ref.invalidate(recipesProvider),
                     ),
                   ),
-                  error: (error, stackTrace) => FeatureErrorState(
-                    message: 'Chưa thể tải danh sách công thức.',
-                    onRetry: () => ref.invalidate(recipesProvider),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -123,16 +120,27 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           onSelected: (category) =>
               setState(() => _selectedCategory = category),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 20),
         Row(
           children: [
             Expanded(
               child: Text(
                 'Đồ uống nổi bật',
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontSize: 18),
               ),
             ),
             TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.rose,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                textStyle: const TextStyle(
+                  fontFamily: HomeMixTypography.fontFamily,
+                  fontSize: 12,
+                ),
+              ),
               onPressed: () => setState(() => _selectedCategory = null),
               child: const Text('Xem tất cả'),
             ),
@@ -140,12 +148,18 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         ),
         const SizedBox(height: 8),
         SizedBox(
-          height: 218,
+          height:
+              218 +
+              (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(0, 90) *
+                  3,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
               for (final recipe in popularRecipes) ...[
-                SizedBox(width: 164, child: RecipeCard(recipe: recipe)),
+                SizedBox(
+                  width: 164,
+                  child: RecipeCard(recipe: recipe, useDesign: true),
+                ),
                 const SizedBox(width: 16),
               ],
             ],
@@ -180,33 +194,14 @@ class _WelcomeHeader extends ConsumerWidget {
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.cream,
                 foregroundColor: AppColors.navy,
-                fixedSize: const Size(40, 40),
+                minimumSize: const Size.square(40),
+                maximumSize: const Size.square(40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
               ),
-              icon: const Icon(Icons.menu_rounded, size: 20),
+              icon: const HomeMixAssetIcon('menu'),
             ),
-            Expanded(
-              child: Center(
-                child: Text.rich(
-                  const TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'home',
-                        style: TextStyle(color: AppColors.navy),
-                      ),
-                      TextSpan(
-                        text: 'mix',
-                        style: TextStyle(color: AppColors.coral),
-                      ),
-                    ],
-                  ),
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
+            const Expanded(child: Center(child: HomeMixWordmark())),
             PopupMenuButton<String>(
               tooltip: 'Tài khoản',
               onSelected: (action) {
@@ -233,19 +228,23 @@ class _WelcomeHeader extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         Text(
           'CHÀO BẠN, NHÀ PHA CHẾ TẠI GIA',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: const Color(0xFFAA4C62),
-            fontWeight: FontWeight.w600,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: AppColors.rose, fontWeight: FontWeight.w500),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Bạn muốn pha món gì hôm nay?',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: 26, height: 1.35),
+        const SizedBox(height: 6),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 305),
+          child: Text(
+            'Bạn muốn pha món gì hôm nay?',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
+            ),
+          ),
         ),
       ],
     );
@@ -302,60 +301,77 @@ class _PreferenceCategories extends StatelessWidget {
       children: [
         Text('Món ngon theo gu', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 100,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final (label, category, imagePath) in _categories)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Material(
-                    color: AppColors.cream,
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      key: ValueKey('discover-preference-$label'),
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => onSelected(category),
-                      child: SizedBox(
-                        width: 63,
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(
-                                imagePath,
-                                width: 40,
-                                height: 43,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                              ),
-                              child: Text(
-                                label,
-                                maxLines: 2,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.navy,
-                                  fontSize: 10,
-                                  height: 1.25,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tileWidth = ((constraints.maxWidth - 32) / 5).clamp(
+              60.0,
+              80.0,
+            );
+            return SizedBox(
+              height:
+                  100 +
+                  (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(
+                        0,
+                        50,
+                      ) *
+                      3,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final (index, (label, category, imagePath))
+                      in _categories.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        right: index == _categories.length - 1 ? 0 : 8,
+                      ),
+                      child: Material(
+                        color: AppColors.cream,
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          key: ValueKey('discover-preference-$label'),
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => onSelected(category),
+                          child: SizedBox(
+                            width: tileWidth,
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.asset(
+                                    imagePath,
+                                    width: 40,
+                                    height: 43,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 6),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  child: Text(
+                                    label,
+                                    maxLines: 2,
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontSize: 10,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-            ],
-          ),
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
@@ -375,26 +391,24 @@ class _PantryInvitation extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        child: const SizedBox(
-          height: 72,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.auto_awesome_outlined, color: Color(0xFFAA4C62)),
+                HomeMixAssetIcon('spark'),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Pha từ nguyên liệu sẵn có',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppColors.navy,
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           height: 1.15,
                         ),
@@ -402,18 +416,16 @@ class _PantryInvitation extends StatelessWidget {
                       SizedBox(height: 2),
                       Text(
                         'Tủ nguyên liệu nhỏ, sáng tạo vô tận.',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 11,
+                          color: AppColors.designMuted,
+                          fontSize: 12,
                           height: 1.15,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_rounded, color: AppColors.navy),
+                HomeMixAssetIcon('arrow_navy'),
               ],
             ),
           ),
@@ -465,10 +477,16 @@ class _RecipeResults extends StatelessWidget {
                   crossAxisCount: columns,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  mainAxisExtent: 218,
+                  mainAxisExtent:
+                      218 +
+                      (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(
+                            0,
+                            90,
+                          ) *
+                          3,
                 ),
                 itemBuilder: (context, index) =>
-                    RecipeCard(recipe: recipes[index]),
+                    RecipeCard(recipe: recipes[index], useDesign: true),
               );
             },
           ),

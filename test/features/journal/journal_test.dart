@@ -152,7 +152,7 @@ void main() {
     final favoriteButton = find.byTooltip('Thêm vào yêu thích');
     await tester.tap(favoriteButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+    await tester.tap(find.byTooltip('Quay lại'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nhật ký').last);
     await tester.pumpAndSettle();

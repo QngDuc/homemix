@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/feature_state.dart';
+import '../../../core/widgets/home_mix_design.dart';
 import '../../discover/providers/discover_providers.dart';
 import '../../pantry/providers/pantry_providers.dart';
 import '../domain/mix_now_matcher.dart';
@@ -33,128 +34,134 @@ class _MixNowScreenState extends ConsumerState<MixNowScreen> {
     final recommendations = ref.watch(mixRecommendationsProvider);
     final pantry = ref.watch(pantryIngredientsProvider);
 
-    return SafeArea(
-      bottom: false,
-      child: recommendations.when(
-        loading: () => const FeatureLoadingState(
-          message: 'Đang tìm món hợp với căn bếp của bạn...',
-        ),
-        error: (error, stackTrace) => FeatureErrorState(
-          message: 'Chưa thể tải gợi ý đồ uống.',
-          onRetry: () => ref.invalidate(recipesProvider),
-        ),
-        data: (items) {
-          final filtered = items.where((recommendation) {
-            final matchesAvailability = switch (_selectedAvailability) {
-              'Pha được ngay' => recommendation.canMakeNow,
-              'Thiếu nguyên liệu' => !recommendation.canMakeNow,
-              _ => true,
-            };
-            final query = MixNowMatcher.normalizeIngredientName(_searchQuery);
-            final matchesQuery =
-                query.isEmpty ||
-                MixNowMatcher.normalizeIngredientName(
-                  recommendation.recipe.name,
-                ).contains(query) ||
-                MixNowMatcher.normalizeIngredientName(
-                  recommendation.recipe.description,
-                ).contains(query);
-            return matchesAvailability && matchesQuery;
-          }).toList();
-          final readyCount = items.where((item) => item.canMakeNow).length;
+    return HomeMixTypography(
+      child: SafeArea(
+        bottom: false,
+        child: recommendations.when(
+          loading: () => const FeatureLoadingState(
+            message: 'Đang tìm món hợp với căn bếp của bạn...',
+          ),
+          error: (error, stackTrace) => FeatureErrorState(
+            message: 'Chưa thể tải gợi ý đồ uống.',
+            onRetry: () => ref.invalidate(recipesProvider),
+          ),
+          data: (items) {
+            final filtered = items.where((recommendation) {
+              final matchesAvailability = switch (_selectedAvailability) {
+                'Pha được ngay' => recommendation.canMakeNow,
+                'Thiếu nguyên liệu' => !recommendation.canMakeNow,
+                _ => true,
+              };
+              final query = MixNowMatcher.normalizeIngredientName(_searchQuery);
+              final matchesQuery =
+                  query.isEmpty ||
+                  MixNowMatcher.normalizeIngredientName(
+                    recommendation.recipe.name,
+                  ).contains(query) ||
+                  MixNowMatcher.normalizeIngredientName(
+                    recommendation.recipe.description,
+                  ).contains(query);
+              return matchesAvailability && matchesQuery;
+            }).toList();
+            final readyCount = items.where((item) => item.canMakeNow).length;
 
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                sliver: SliverToBoxAdapter(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 760),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _MixNowHeader(
-                            pantryCount: pantry.length,
-                            readyCount: readyCount,
-                            onSearchPressed: () =>
-                                setState(() => _showSearch = !_showSearch),
-                          ),
-                          const SizedBox(height: 24),
-                          const _PossibilitiesBanner(),
-                          if (_showSearch) ...[
-                            const SizedBox(height: 12),
-                            TextField(
-                              key: const ValueKey('mix-search-field'),
-                              controller: _searchController,
-                              onChanged: (value) =>
-                                  setState(() => _searchQuery = value.trim()),
-                              textInputAction: TextInputAction.search,
-                              decoration: InputDecoration(
-                                hintText: 'Tìm đồ uống...',
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  color: AppColors.coral,
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 393),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _MixNowHeader(
+                              pantryCount: pantry.length,
+                              readyCount: readyCount,
+                              onSearchPressed: () =>
+                                  setState(() => _showSearch = !_showSearch),
+                            ),
+                            const SizedBox(height: 24),
+                            const _PossibilitiesBanner(),
+                            if (_showSearch) ...[
+                              const SizedBox(height: 12),
+                              TextField(
+                                key: const ValueKey('mix-search-field'),
+                                controller: _searchController,
+                                onChanged: (value) =>
+                                    setState(() => _searchQuery = value.trim()),
+                                textInputAction: TextInputAction.search,
+                                decoration: homeMixSearchDecoration(
+                                  'Tìm đồ uống...',
+                                  suffixIcon: IconButton(
+                                    tooltip: 'Xóa tìm kiếm',
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
                                 ),
-                                suffixIcon: IconButton(
-                                  tooltip: 'Xóa tìm kiếm',
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() => _searchQuery = '');
-                                  },
-                                  icon: const Icon(Icons.close_rounded),
-                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            _AvailabilityFilters(
+                              selectedFilter: _selectedAvailability,
+                              onSelected: (filter) => setState(
+                                () => _selectedAvailability = filter,
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 16),
-                          _AvailabilityFilters(
-                            selectedFilter: _selectedAvailability,
-                            onSelected: (filter) =>
-                                setState(() => _selectedAvailability = filter),
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'Gợi ý từ tủ nguyên liệu',
-                                  style: Theme.of(context).textTheme.titleLarge,
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Gợi ý từ tủ nguyên liệu',
+                                    style: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '${filtered.length} gợi ý',
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          if (filtered.isEmpty)
-                            const FeatureEmptyState(
-                              title: 'Chưa có gợi ý phù hợp',
-                              message: 'Thử từ khóa khác hoặc chọn loại đồ uống khác nhé.',
-                            )
-                          else
-                            for (
-                              var index = 0;
-                              index < filtered.length;
-                              index++
-                            ) ...[
-                              MixRecommendationCard(
-                                recommendation: filtered[index],
-                              ),
-                              if (index < filtered.length - 1)
-                                const SizedBox(height: 10),
-                            ],
-                        ],
+                                Text(
+                                  '${filtered.length} gợi ý',
+                                  style: const TextStyle(
+                                    color: AppColors.rose,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (filtered.isEmpty)
+                              const FeatureEmptyState(
+                                title: 'Chưa có gợi ý phù hợp',
+                                message: 'Thử từ khóa khác hoặc chọn loại đồ uống khác nhé.',
+                              )
+                            else
+                              for (
+                                var index = 0;
+                                index < filtered.length;
+                                index++
+                              ) ...[
+                                MixRecommendationCard(
+                                  recommendation: filtered[index],
+                                ),
+                                if (index < filtered.length - 1)
+                                  const SizedBox(height: 12),
+                              ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -189,34 +196,24 @@ class _MixNowHeader extends StatelessWidget {
               key: const ValueKey('mix-search-toggle'),
               tooltip: 'Tìm đồ uống',
               onPressed: onSearchPressed,
-              icon: const Icon(Icons.search_rounded),
+              visualDensity: VisualDensity.compact,
+              icon: const HomeMixAssetIcon('search'),
             ),
-            Text.rich(
-              const TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'home',
-                    style: TextStyle(color: AppColors.navy),
-                  ),
-                  TextSpan(
-                    text: 'mix',
-                    style: TextStyle(color: AppColors.coral),
-                  ),
-                ],
-              ),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-            ),
+            const HomeMixWordmark(),
           ],
         ),
         const SizedBox(height: 20),
         Text(
           'Hôm nay bạn\npha được gì?',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: 26, height: 1.35),
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            height: 1.35,
+          ),
         ),
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: const Color(0xFFEEF4E3),
             borderRadius: BorderRadius.circular(12),
@@ -274,8 +271,8 @@ class _PossibilitiesBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 96,
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+      constraints: const BoxConstraints(minHeight: 96),
+      padding: const EdgeInsets.fromLTRB(16, 7, 12, 7),
       decoration: BoxDecoration(
         color: AppColors.pastelPink,
         borderRadius: BorderRadius.circular(24),
@@ -284,7 +281,7 @@ class _PossibilitiesBanner extends StatelessWidget {
         children: [
           const Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -304,10 +301,11 @@ class _PossibilitiesBanner extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Image.asset(
             'assets/images/onboarding_cocktail.png',
-            width: 76,
-            height: 76,
+            width: 80,
+            height: 82,
             fit: BoxFit.contain,
           ),
         ],

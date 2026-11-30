@@ -70,8 +70,10 @@ class PantryIngredientCard extends StatelessWidget {
                         ingredient.formattedQuantity,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted, fontSize: 12),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.designMuted,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -80,9 +82,9 @@ class PantryIngredientCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 8,
+            left: 12,
             right: 4,
-            bottom: 0,
+            bottom: 3,
             child: Row(
               children: [
                 Expanded(
@@ -94,8 +96,8 @@ class PantryIngredientCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: status == PantryExpiryStatus.expiringSoon
-                          ? status.foregroundColor
-                          : AppColors.muted,
+                          ? AppColors.rose
+                          : AppColors.designMuted,
                       fontSize: 11,
                     ),
                   ),
@@ -104,7 +106,11 @@ class PantryIngredientCard extends StatelessWidget {
                   key: ValueKey('edit-${ingredient.id}'),
                   tooltip: 'Chỉnh sửa ${ingredient.name}',
                   onPressed: onEdit,
-                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size.square(26),
+                    padding: EdgeInsets.zero,
+                  ),
                   constraints: const BoxConstraints.tightFor(
                     width: 26,
                     height: 26,
@@ -116,7 +122,11 @@ class PantryIngredientCard extends StatelessWidget {
                   key: ValueKey('delete-${ingredient.id}'),
                   tooltip: 'Xóa ${ingredient.name}',
                   onPressed: onDelete,
-                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size.square(26),
+                    padding: EdgeInsets.zero,
+                  ),
                   constraints: const BoxConstraints.tightFor(
                     width: 26,
                     height: 26,
@@ -125,7 +135,7 @@ class PantryIngredientCard extends StatelessWidget {
                   icon: const Icon(
                     Icons.delete_outline_rounded,
                     size: 15,
-                    color: AppColors.coral,
+                    color: AppColors.rose,
                   ),
                 ),
               ],
